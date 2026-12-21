@@ -1,4 +1,4 @@
-FROM golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS build
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 
 COPY go.mod go.sum* ./
@@ -10,7 +10,7 @@ RUN --mount=type=cache,id=statesight-go-mod-v1,target=/go/pkg/mod \
     --mount=type=cache,id=statesight-go-build-v1,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /out/worker ./apps/worker
 
-FROM golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS kubectl-build
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS kubectl-build
 ARG KUBECTL_VERSION=v1.34.8
 ARG KUBERNETES_GIT_COMMIT=1f328c5e9dd683d0c5e69f3d7d58f8371278dec2
 ARG KUBERNETES_SRC_SHA256=3dcb409fd2c0d99535293e7f4e3c66f3e386488129079e7d10d55667a14c1bca
@@ -33,7 +33,7 @@ RUN --mount=type=cache,id=statesight-kubectl-build-v1,target=/root/.cache/go-bui
         -X k8s.io/component-base/version.gitTreeState=clean" \
       -o /kubectl ./cmd/kubectl
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk add --no-cache ca-certificates git \
     && addgroup -S statesight \
     && adduser -S -G statesight statesight
